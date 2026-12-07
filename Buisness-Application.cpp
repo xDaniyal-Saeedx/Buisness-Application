@@ -1,0 +1,540 @@
+#include <iostream>
+#include <conio.h>
+#include<iomanip>
+using namespace std;
+
+int count = 2;
+int itemcount = 2;
+int cartitemcount = 0;
+int ordercount=0;
+string currentuser="";
+
+void itemsincart();
+
+void orders();
+void deleteitems();
+void additems();
+void showitems();
+void changeprice();
+
+void addtocart();
+void showcartitems();
+void removefromcart();
+
+string Acurrentusers[50];
+string Aorders[50];
+float Agrandtotals[50];
+float Aprices[50]={500,300};
+int Aitemquantity[50]={3,5};
+string Aitems[50]={"shampoo","chocolate"};
+string Ausername[50]={"dan","hell"};
+string Apassword[50]={"dan","1234"};
+string Arole[50]={"admin","user"};
+string Acartitems[50];
+
+
+string password();
+string username();
+string role();
+
+int signup(string user, string pass, string role);
+string signin(string user, string pass);
+bool checkusername(string user);
+bool checkcartitem(string item);
+
+void menu();
+void guest();
+void admin();
+void user();
+void adminmenu();
+void usermenu();
+
+void admininterface();
+void userinterface();
+
+int main()
+{    int choice;
+    
+    while (true)
+    {  
+        system("cls");
+        guest();
+        menu();
+        
+        cin >> choice;
+        
+        if (choice == 1)
+        {
+            string user = username();
+              if (checkusername(user))
+        {
+            cout << "username already exist\nsign up unsucceful";
+            getch();
+
+        }
+        else{
+            string pass = password();
+            string userrole = role();
+            signup(user, pass, userrole);
+
+        }
+            
+        }
+        else if (choice == 2)
+        {
+            string user = username();
+            string pass = password();
+            string interfac = signin(user, pass);
+            if (interfac == "admin")
+            {
+                admininterface();
+            }
+            else if (interfac == "user")
+            {
+                userinterface();
+            }
+        }
+        else if (choice == 3)
+        {
+            break;
+        }
+    }
+
+    return 0;
+}
+
+string password()
+{
+    string pass;
+    cout << "Enter your password: ";
+    cin >> pass;
+    return pass;
+}
+string username()
+{
+    string user;
+    cout << "Enter your username: ";
+    cin >> user;
+    return user;
+}
+string role()
+{
+    string role;
+    cout << "Enter your role (admin/user): ";
+    
+    while (true)
+    {   cin >> role;
+        if (role=="admin" or role=="user")
+        {
+        return role;
+        }
+        else
+        {
+        cout<<"select from above roles:";
+        } 
+    
+    }
+    
+}
+
+int signup(string user, string pass, string role)
+{
+
+    
+        Ausername[count] = user;
+        Apassword[count] = pass;
+        Arole[count] = role;
+        count++;
+        system("cls");
+        cout << "successfuly signed up" << endl;
+        getch();
+    
+}
+string signin(string user, string pass)
+{
+
+    for (int i = 0; i <= count; i++)
+    {
+        if (Ausername[i] == user and Apassword[i] == pass and Arole[i] == "admin")
+        {
+            cout << "welcome Admin";
+            getch();
+            return "admin";
+        }
+        else if (Ausername[i] == user and Apassword[i] == pass and Arole[i] == "user")
+        {
+            cout << "welcome user";
+            getch();
+            currentuser=user;
+            return "user";
+        }
+    }
+
+    cout << "sign in unsuccessful";
+    getch();
+    return "none";
+}
+
+void guest()
+{
+    cout << "############################################\n";
+    cout << "#                                          #\n";
+    cout << "#               C R E S T                  #\n";
+    cout << "#        SALES MANAGEMENT SYSTEM           #\n";
+    cout << "#                                          #\n";
+    cout << "#          [ ROLE: GUEST VIEW ]            #\n";
+    cout << "#          .. PREVIEW MODE ONLY ..         #\n";
+    cout << "#                                          #\n";
+    cout << "############################################\n";
+}
+void admin()
+{
+    cout << "############################################\n";
+    cout << "#                                          #\n";
+    cout << "#               C R E S T                  #\n";
+    cout << "#        SALES MANAGEMENT SYSTEM           #\n";
+    cout << "#                                          #\n";
+    cout << "#          [ ROLE: ADMIN VIEW ]            #\n";
+    cout << "#          .. FULL ACCESS MODE ..          #\n";
+    cout << "#                                          #\n";
+    cout << "############################################\n";
+}
+void user()
+{
+    cout << "############################################\n";
+    cout << "#                                          #\n";
+    cout << "#               C R E S T                  #\n";
+    cout << "#        SALES MANAGEMENT SYSTEM           #\n";
+    cout << "#                                          #\n";
+    cout << "#          [ ROLE: USER VIEW ]             #\n";
+    cout << "#                                          #\n";
+    cout << "#                                          #\n";
+    cout << "############################################\n";
+}
+void menu()
+{
+
+    cout << "1. signup" << endl;
+    cout << "2. signin" << endl;
+    cout << "3. exit" << endl;
+    cout << "enter choice:";
+}
+bool checkusername(string user)
+{
+    for (int i = 0; i <= count; i++)
+    {
+        if (user == Ausername[i])
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void admininterface()
+{
+    int choice2;
+    while (true)
+    {   system("cls");
+        admin();
+        adminmenu();
+        cout << "your choice:";
+        cin >> choice2;
+        if (choice2 == 1)
+        {
+            changeprice();
+        }
+        else if (choice2 == 2)
+        {
+            additems();
+            system("cls");
+        }
+        else if (choice2 == 3)
+        {
+            system("cls");
+            showitems();
+            cout<<"press any button for admin-menu";
+            getch();
+            system("cls");
+        }
+        else if (choice2 == 4)
+        {   system("cls");
+            deleteitems();
+        }
+        else if(choice2==5)
+        {   system("cls");
+            orders();
+        }
+        else if(choice2==6)
+        {
+            break;
+        }
+    }
+}
+void adminmenu()
+{
+    cout << "1. change price" << endl;
+    cout << "2. add items" << endl;
+    cout << "3. show items" << endl;
+    cout << "4. delete items" << endl;
+    cout << "5. All orders" << endl;
+    cout << "6. log out"<<endl;
+}
+
+void additems()
+{
+    string item;
+    float price;
+    
+    while (true)
+    {   system("cls");
+        showitems();
+        cout << "add item or enter c for admin-menu: ";
+        cin >> item;
+        if (item == "c")
+        {
+            break;
+        }
+        cout << "set item-price:";
+        cin >> price;
+
+        Aitems[itemcount] = item;
+        Aprices[itemcount] = price;
+
+        itemcount++;
+    }
+}
+
+void showitems()
+{   cout<<left<<setw(25)<<"item-name"<<setw(20)<<"item-price"<<endl;
+    cout<<"_________________________________________________________"<<endl<<endl;
+    for (int i = 0; i < itemcount; i++)
+    {   
+        if(  Aitems[i]=="removed" )
+        {
+            continue;
+        }
+        cout <<left<<setw(25)<<Aitems[i]<<setw(20)<<Aprices[i]<<endl;
+        
+    }
+    cout<<"_________________________________________________________"<<endl;
+}
+
+void changeprice()
+    {   string item;
+        float newprice;
+
+        system("cls");
+    while (true)
+    {      system("cls");
+        showitems();
+        cout<<"Enter item-name to reprice or c to for admin-menu:";
+        cin>>item;
+        if(item=="c"){break;}
+    for(int i=0;i<=itemcount;i++)
+    {
+        if(item==Aitems[i])
+        {
+            cout<<"previous price:"<<Aprices[i]<<endl;
+            cout<<"enter new price:";
+            cin>>newprice;
+            Aprices[i]=newprice;
+            cout<<"price updated successfully"<<endl;
+            getch();
+        }
+    }
+    } 
+    }
+
+    void deleteitems()
+    {
+         string item;
+        system("cls");
+    while (true)
+    {   system("cls");
+        showitems();
+          cout<<"Enter item-name to delete or c to for admin-menu:";
+        cin>>item;
+        if(item=="c"){break;}
+    for(int i=0;i<=itemcount;i++)
+    {
+        if(item==Aitems[i])
+        {
+            Aitems[i]="removed";
+            Aprices[i]=0;
+            cout<<"removed successfully"<<endl;
+            getch();
+        }
+    }
+    } 
+    }
+
+    void userinterface()
+    {   int choice;
+        while(true)
+        {   system("cls");
+            user();
+            usermenu();
+            cout<<"your choice:";
+            cin>>choice;
+            if(choice==1)
+            {
+                 addtocart();
+            }
+            else if(choice==2)
+            {
+                removefromcart();
+            }
+             else if(choice==3)
+            {   
+                showcartitems();
+            }
+             else if(choice==4)
+            {  
+                break;
+            }
+            else
+            {
+                cout<<"select from above options";
+            }
+        }
+    }
+    void usermenu()
+    {
+        cout<<"1.add to cart"<<endl;
+        cout<<"2.remove from cart"<<endl;
+        cout<<"3.show cart"<<endl;
+        cout<<"4.log out"<<endl;
+
+    }
+    void addtocart()
+    {   string item;
+        int quantity;
+        showitems();
+        while (true)
+        {
+        
+        cout<<"add you item or enter c to escape:";
+        cin>>item;
+        if(item=="c"){break;}
+        if(checkcartitem(item))
+        {
+             cout<<"item quantity:";
+        cin>>quantity;
+ 
+        Acartitems[cartitemcount]=item;
+        Aitemquantity[cartitemcount]=quantity;
+        cartitemcount++;
+        cout<<"succefully added"<<endl;
+        getch();
+        }
+        else
+        {
+            cout<<"currently not available";
+            getch();
+            cout<<endl;
+        }
+       
+        }
+        
+        
+
+        
+    }
+    void showcartitems()
+    {   string summary="";
+        float grandtotal=0;
+        string choice;
+        itemsincart(); 
+        cout<<endl<<endl;
+        cout<<"do you want to confirm order[y/n]:";
+        cin>>choice;
+        if(choice=="n" or choice=="no"){getch();}
+        else if(choice=="y" or choice=="yes"){ 
+        
+for (int i = 0; i < cartitemcount; i++)
+    {   
+        
+         if (Acartitems[i]=="removed")
+    {
+        continue;
+    }
+    
+        summary+=Acartitems[i]+ "x"+to_string(Aitemquantity[i])+"|"+(to_string(Aprices[i]*Aitemquantity[i]))+"\n";
+         grandtotal+=Aprices[i]*Aitemquantity[i];
+       
+    }
+   
+    Acurrentusers[ordercount]=currentuser;
+    Agrandtotals[ordercount]=grandtotal;
+    Aorders[ordercount]=summary;
+    cartitemcount=0;
+    ordercount++;
+    cout<<"order placed succesfully"<<endl;
+    getch();
+}
+else{getch();}
+}
+
+void removefromcart()
+{
+      string item;
+        
+    while (true)
+    {       system("cls");
+        itemsincart();
+          cout<<"Enter item-name to delete or c to for admin-menu:";
+        cin>>item;
+        if(item=="c"){break;}
+    for(int i=0;i<=cartitemcount;i++)
+    {
+        if(item==Acartitems[i])
+        {
+            Acartitems[i]="removed";
+            Aprices[i]=0;
+            cout<<"removed successfully"<<endl;
+            getch();
+        }
+    }
+    } 
+}
+
+bool checkcartitem(string item)
+{
+    for(int i=0;i<=itemcount;i++)
+    {
+        if(Aitems[i]==item)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+void orders()
+{
+    for(int i=0;i<ordercount;i++)
+    {   
+     
+        cout<<"ORDER-"<<i+1<<endl<<"_______"<<endl<<Acurrentusers[i]<<endl<<"_______"<<endl<<Aorders[i]<<endl<<"Grand Total:"<<Agrandtotals[i]<<endl<<"_____________________________________________________________________________________________"<<endl<<endl;
+    }
+    getch();
+}
+
+void itemsincart()
+{
+    float grandtotal=0;
+             cout<<left<<setw(25)<<"item-name"<<setw(20)<<"item-price"<<setw(20)<<"item-quantity"<<setw(20)<<"total"<<endl;
+    cout<<"______________________________________________________________________________________________________________________"<<endl<<endl;
+    for (int i = 0; i < cartitemcount; i++)
+    {  
+         if (Acartitems[i]=="removed")
+    {
+        continue;
+    }
+    
+        cout <<left<<setw(25)<<Acartitems[i]<<setw(20)<<Aprices[i]<<setw(20)<<Aitemquantity[i]<<setw(20)<<Aprices[i]*Aitemquantity[i]<<endl;
+        grandtotal+=Aprices[i]*Aitemquantity[i];
+    }
+    cout<<"_______________________________________________________________________________________________________________________"<<endl;
+cout << "GRAND TOTAL:"<<grandtotal<<endl;
+}
