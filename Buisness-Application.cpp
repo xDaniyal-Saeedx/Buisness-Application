@@ -2,6 +2,7 @@
 #include <conio.h>
 #include <iomanip>
 #include <fstream>
+#include <string>
 using namespace std;
 
 int count = 2;
@@ -44,6 +45,7 @@ bool checkusername(string user);
 bool checkcartitem(string item);
 string getfield(string line, int field);
 void load();
+string lower(string word);
 
 void menu();
 void guest();
@@ -57,7 +59,7 @@ void userinterface();
 
 int main()
 {    int choice;
-    
+    load();
     while (true)
     {  
         system("cls");
@@ -65,6 +67,7 @@ int main()
         menu();
         
         cin >> choice;
+        cin.ignore();
         
         if (choice == 1)
         {
@@ -101,6 +104,11 @@ int main()
         {
             break;
         }
+        else
+        {
+            cout<<"choose valid option";
+            getch();
+        }
     }
 
     return 0;
@@ -110,14 +118,14 @@ string password()
 {
     string pass;
     cout << "Enter your password: ";
-    cin >> pass;
+    getline(cin, pass);
     return pass;
 }
 string username()
 {
     string user;
     cout << "Enter your username: ";
-    cin >> user;
+    getline(cin, user);
     return user;
 }
 string role()
@@ -127,6 +135,7 @@ string role()
     
     while (true)
     {   cin >> role;
+        role=lower(role);
         if (role=="admin" or role=="user")
         {
         return role;
@@ -134,6 +143,7 @@ string role()
         else
         {
         cout<<"select from above roles:";
+        getch();
         } 
     
     }
@@ -143,10 +153,12 @@ string role()
 int signup(string user, string pass, string role)
 {
 
-    
+    fstream f;
+    f.open("csv.txt",ios::app);
         Ausername[count] = user;
         Apassword[count] = pass;
         Arole[count] = role;
+    f<<Ausername[count]<<","<<Apassword[count]<<","<<Arole[count]<<endl;
         count++;
         system("cls");
         cout << "successfuly signed up" << endl;
@@ -158,7 +170,7 @@ string signin(string user, string pass)
 
     for (int i = 0; i <= count; i++)
     {
-        if (Ausername[i] == user and Apassword[i] == pass and Arole[i] == "admin")
+        if (Ausername[i] ==  user and Apassword[i] == pass and Arole[i] == "admin")
         {
             cout << "welcome Admin";
             getch();
@@ -294,6 +306,7 @@ void additems()
         showitems();
         cout << "add item or enter c for admin-menu: ";
         cin >> item;
+        item = lower(item);
         if (item == "c")
         {
             break;
@@ -333,6 +346,7 @@ void changeprice()
         showitems();
         cout<<"Enter item-name to reprice or c to for admin-menu:";
         cin>>item;
+        item=lower(item);
         if(item=="c"){break;}
     for(int i=0;i<=itemcount;i++)
     {
@@ -358,6 +372,7 @@ void changeprice()
         showitems();
           cout<<"Enter item-name to delete or c to for admin-menu:";
         cin>>item;
+        item=lower(item);
         if(item=="c"){break;}
     for(int i=0;i<=itemcount;i++)
     {
@@ -419,6 +434,7 @@ void changeprice()
         
         cout<<"add you item or enter c to escape:";
         cin>>item;
+        item=lower(item);
         if(item=="c"){break;}
         if(checkcartitem(item))
         {
@@ -452,6 +468,7 @@ void changeprice()
         cout<<endl<<endl;
         cout<<"do you want to confirm order[y/n]:";
         cin>>choice;
+        choice=lower(choice);
         if(choice=="n" or choice=="no"){getch();}
         else if(choice=="y" or choice=="yes"){ 
         
@@ -488,6 +505,7 @@ void removefromcart()
         itemsincart();
           cout<<"Enter item-name to delete or c to for admin-menu:";
         cin>>item;
+        item=lower(item);
         if(item=="c"){break;}
     for(int i=0;i<=cartitemcount;i++)
     {
@@ -504,6 +522,7 @@ void removefromcart()
 
 bool checkcartitem(string item)
 {
+    item=lower(item);
     for(int i=0;i<=itemcount;i++)
     {
         if(Aitems[i]==item)
@@ -573,4 +592,15 @@ string getfield(string line, int field)
                 
             }
             return result;
+}
+
+string lower(string word)
+{   string result="";
+    for(char ch:word)
+    {
+        if(ch>=65 and ch<=90){ch+=32;}
+        result+=ch;
+    }
+    return result;
+
 }
