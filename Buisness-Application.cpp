@@ -1,6 +1,7 @@
 #include <iostream>
 #include <conio.h>
-#include<iomanip>
+#include <iomanip>
+#include <fstream>
 using namespace std;
 
 int count = 2;
@@ -41,6 +42,8 @@ int signup(string user, string pass, string role);
 string signin(string user, string pass);
 bool checkusername(string user);
 bool checkcartitem(string item);
+string getfield(string line, int field);
+void load();
 
 void menu();
 void guest();
@@ -537,4 +540,37 @@ void itemsincart()
     }
     cout<<"_______________________________________________________________________________________________________________________"<<endl;
 cout << "GRAND TOTAL:"<<grandtotal<<endl;
+}
+
+void load()
+{       fstream f;
+        string line;
+     f.open("csv.txt",ios::in);
+    while(getline(f,line))
+    {       
+        Ausername[count]=getfield(line,1);
+        Apassword[count]=getfield(line,2);
+        Arole[count]=getfield(line,3);
+        count++;
+        
+    }
+    f.close();
+}
+string getfield(string line, int field)
+{
+    string result;
+    int countcomma=0;
+     for(int j=0;j<line.length();j++)
+            {
+                if(line[j]==',')
+                {
+                    countcomma++;
+                }
+                else if(countcomma==field-1)
+                {
+                    result+=line[j];
+                }
+                
+            }
+            return result;
 }
