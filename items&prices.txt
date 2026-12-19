@@ -1,2 +1,3 @@
-shampoo,800
-chocolate,500
+chocolate,200
+healthy meat,1200
+dave special,1000

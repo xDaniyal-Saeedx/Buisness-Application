@@ -3,7 +3,11 @@
 #include <iomanip>
 #include <fstream>
 #include <string>
+#include <windows.h>
+
 using namespace std;
+
+void setColor(int colorCode);
 
 int count = 2;
 int itemcount = 0;
@@ -26,6 +30,7 @@ void myorder();
 
 string Acurrentusers[500];
 string Aorders[500];
+int Aordernumbers[500];
 float Agrandtotals[500];
 float Aprices[500]={500,300};
 int Aitemquantity[500]={3,5};
@@ -69,8 +74,11 @@ int main()
     while (true)
     {  
         system("cls");
+        setColor(11);
         guest();
+        setColor(14);
         menu();
+        setColor(15);
         
         cin >> choice;
         cin.ignore();
@@ -159,7 +167,7 @@ void signup(string user, string pass, string role)
 {
 
     fstream f;
-    f.open("csv.txt",ios::app);
+    f.open("credentials.txt",ios::app);
         Ausername[count] = user;
         Apassword[count] = pass;
         Arole[count] = role;
@@ -233,10 +241,11 @@ void user()
 }
 void menu()
 {
-
+    setColor(14);
     cout << "1. signup" << endl;
     cout << "2. signin" << endl;
     cout << "3. exit" << endl;
+    setColor(15);
     cout << "enter choice:";
 }
 bool checkusername(string user)
@@ -256,11 +265,14 @@ void admininterface()
     int choice2;
     while (true)
     {   system("cls");
+        setColor(11);
         admin();
         adminmenu();
+        setColor(15);
         cout << "your choice:";
         cin >> choice2;
         cin.ignore();
+        setColor(15);
         if (choice2 == 1)
         {
             changeprice();
@@ -298,13 +310,15 @@ void admininterface()
 }
 void adminmenu()
 {
-    cout << "1. change price" << endl;
-    cout << "2. add items" << endl;
-    cout << "3. show items" << endl;
-    cout << "4. delete items" << endl;
-    cout << "5. All orders" << endl;
-    cout << "6.Chat with Users"<<endl;
-    cout << "7. log out"<<endl;
+    setColor(14);
+    cout << "1. Change Price" << endl;
+    cout << "2. Add Items" << endl;
+    cout << "3. Show Items" << endl;
+    cout << "4. Delete Items" << endl;
+    cout << "5. All Orders" << endl;
+    cout << "6. Chat with Users"<<endl;
+    cout << "7. Log Out"<<endl;
+    setColor(15);
 }
 
 void additems()
@@ -347,7 +361,9 @@ void additems()
 }
 
 void showitems()
-{   cout<<left<<setw(25)<<"item-name"<<setw(20)<<"item-price"<<endl;
+{   setColor(14);
+    cout<<left<<setw(25)<<"item-name"<<setw(20)<<"item-price"<<endl;
+    setColor(11);
     cout<<"_________________________________________________________"<<endl<<endl;
     for (int i = 0; i < itemcount; i++)
     {   
@@ -373,7 +389,7 @@ void changeprice()
     getline(cin,item);
         item=lower(item);
         if(item=="c"){break;}
-    for(int i=0;i<=itemcount;i++)
+    for(int i=0;i<itemcount;i++)
     {
         if(item==lower(Aitems[i]))
         {
@@ -384,6 +400,15 @@ void changeprice()
             Aprices[i]=newprice;
             cout<<"price updated successfully"<<endl;
             getch();
+             fstream f;
+        f.open("items&prices.txt",ios::out);
+        
+            for (int i = 0; i < itemcount; i++)
+            {   if(Aitems[i]=="removed"){continue;}
+                f<<Aitems[i]<<","<<Aprices[i]<<endl;
+                
+            }
+        f.close();
         }
     }
     } 
@@ -427,11 +452,14 @@ void changeprice()
     {   int choice;
         while(true)
         {   system("cls");
+            setColor(11);
             user();
             usermenu();
+            setColor(15);
             cout<<"your choice:";
             cin>>choice;
             cin.ignore();
+            setColor(15);
             if(choice==1)
             {
                  addtocart();
@@ -464,20 +492,23 @@ void changeprice()
     }
     void usermenu()
     {
-        cout<<"1.add to cart"<<endl;
-        cout<<"2.remove from cart"<<endl;
-        cout<<"3.Place order"<<endl;
+        setColor(14);
+        cout<<"1.Add to Cart"<<endl;
+        cout<<"2.Remove from Cart"<<endl;
+        cout<<"3.Place Order"<<endl;
         cout<<"4.Chat with Admin"<<endl;
-        cout<<"5.My orders"<<endl;
-         cout<<"6.exit"<<endl;
+        cout<<"5.My Orders"<<endl;
+        cout<<"6.Log Out"<<endl;
+        setColor(15);
     }
     void addtocart()
     {   string item;
         int quantity;
+        setColor(11);
         showitems();
         while (true)
         {
-        
+        setColor(14);
         cout<<"add you item or enter c to escape:";
         getline(cin,item);
         item=lower(item);
@@ -541,7 +572,17 @@ for (int i = 0; i < cartitemcount; i++)
        
     }
    
+    int userordernumber = 1;
+    for(int i = 0; i < ordercount; i++)
+    {
+        if(Acurrentusers[i] == currentuser)
+        {
+            userordernumber++;
+        }
+    }
+
     Acurrentusers[ordercount]=currentuser;
+    Aordernumbers[ordercount]=userordernumber;
     Agrandtotals[ordercount]=grandtotal;
     Aorders[ordercount]=summary;
     for(int i=0;i<cartitemcount;i++)
@@ -555,10 +596,12 @@ for (int i = 0; i < cartitemcount; i++)
     cout<<"order placed succesfully"<<endl;
      fstream f;
     f.open(currentuser+"order.txt",ios::app);
-    f<<"ORDER"<<endl;
+    f<<"_________"<<endl;
+    f<<"ORDER "<<Aordernumbers[ordercount]<<endl;
+    f<<"_________"<<endl;
     f<<Aorders[ordercount]<<endl;
     f<<"Grand Total:"<<Agrandtotals[ordercount]<<endl;
-    
+    f<<"_____________________________________________"<<endl;
     f.close();
      ordercount++;
     getch();
@@ -612,7 +655,7 @@ void orders()
      
         f<<"ORDER"<<endl;
         f<<"_______"<<endl;
-        f<<Acurrentusers[i]<<endl;
+        f<<"username: "<<Acurrentusers[i]<<endl;
         f<<"_______"<<endl;
         f<<Aorders[i]<<endl;
         f<<"Grand Total:"<<Agrandtotals[i]<<endl;
@@ -632,7 +675,9 @@ void orders()
 void itemsincart()
 {
     float grandtotal=0;
+             setColor(14);
              cout<<left<<setw(25)<<"item-name"<<setw(20)<<"item-price"<<setw(20)<<"item-quantity"<<setw(20)<<"total"<<endl;
+    setColor(11);
     cout<<"______________________________________________________________________________________________________________________"<<endl<<endl;
     for (int i = 0; i < cartitemcount; i++)
     {  
@@ -651,7 +696,7 @@ cout << "GRAND TOTAL:"<<grandtotal<<endl;
 void load()
 {       fstream f;
         string line;
-     f.open("csv.txt",ios::in);
+     f.open("credentials.txt",ios::in);
     while(getline(f,line))
     {       
         Ausername[count]=getfield(line,1);
@@ -699,10 +744,14 @@ int userchat()
    while (true)
    {
     system("cls");
+    setColor(11);
     cout<<"CHAT PORTAL"<<endl;
+    setColor(14);
     cout<<"___________________"<<endl;
+    setColor(11);
     cout<<"(type ""exit"" to return to menu)"<<endl;
-    f.open(currentuser+".txt",ios::in);
+    f.open(currentuser+"chat.txt",ios::in);
+    setColor(14);
     while (getline(f,line))
     {
         cout<<line<<endl;
@@ -710,11 +759,13 @@ int userchat()
     f.close();
     
     
+    setColor(14);
     cout<<currentuser<<" : ";
+    setColor(15);
     getline(cin,userchat);
 
     if(userchat=="exit"){return 0;}
-    f.open(currentuser+".txt",ios::app);
+    f.open(currentuser+"chat.txt",ios::app);
     f<<currentuser<<" : "<<userchat<<endl;
    f.close();
    }
@@ -738,26 +789,31 @@ int adminchat()
     }
     cout<<"chat with: ";
     getline(cin,username);
-    cin.ignore();
     
     if(checkusername(username))
     {
          while(true)
          {
     system("cls");
+    setColor(11);
     cout<<"CHAT PORTAL"<<endl;
+    setColor(14);
     cout<<"___________________"<<endl;
+    setColor(11);
     cout<<"(type ""exit"" to return to menu)"<<endl;
-    f.open(username+".txt",ios::in);
+    f.open(username+"chat.txt",ios::in);
+    setColor(11);
     while (getline(f,line))
     {
         cout<<line<<endl;
     }
     f.close();
+    setColor(11);
     cout<<"Admin"<<" : ";
+    setColor(15);
     getline(cin,adminchat);
     if(adminchat=="exit"){return 0;}
-    f.open( username+".txt",ios::app);
+    f.open( username+"chat.txt",ios::app);
     f<<"Admin"<<" : "<<adminchat<<endl;
     f.close();
     }   
@@ -799,8 +855,14 @@ void myorder()
     {
         cout<<line<<endl;
     }
+    setColor(15);
     cout<<"_________________________________________"<<endl;
     f.close();
     getch();
     
+}
+
+void setColor(int colorCode) {
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleTextAttribute(hConsole, colorCode);
 }
