@@ -6,7 +6,7 @@
 using namespace std;
 
 int count = 2;
-int itemcount = 2;
+int itemcount = 0;
 int cartitemcount = 0;
 int ordercount=0;
 string currentuser="";
@@ -20,19 +20,21 @@ void showitems();
 void changeprice();
 
 void addtocart();
-void showcartitems();
+void placeorder();
 void removefromcart();
+void myorder();
 
-string Acurrentusers[50];
-string Aorders[50];
-float Agrandtotals[50];
-float Aprices[50]={500,300};
-int Aitemquantity[50]={3,5};
-string Aitems[50]={"shampoo","chocolate"};
-string Ausername[50]={"dan","hell"};
-string Apassword[50]={"dan","1234"};
-string Arole[50]={"admin","user"};
-string Acartitems[50];
+string Acurrentusers[500];
+string Aorders[500];
+float Agrandtotals[500];
+float Aprices[500]={500,300};
+int Aitemquantity[500]={3,5};
+string Aitems[500];
+string Ausername[500]={"dan","hell"};
+string Apassword[500]={"dan","1234"};
+string Arole[500]={"admin","user"};
+string Acartitems[500];
+float Acartprices[500];
 
 
 string password();
@@ -45,6 +47,7 @@ bool checkusername(string user);
 bool checkcartitem(string item);
 string getfield(string line, int field);
 void load();
+void loaditems();
 string lower(string word);
 
 void menu();
@@ -56,10 +59,13 @@ void usermenu();
 
 void admininterface();
 void userinterface();
+int userchat();
+int adminchat();
 
 int main()
-{    string choice;
+{   string choice;
     load();
+    loaditems();
     while (true)
     {  
         system("cls");
@@ -166,7 +172,7 @@ void signup(string user, string pass, string role)
 }
 string signin(string user, string pass)
 {
-
+    currentuser=user;
     for (int i = 0; i <= count; i++)
     {
         if (Ausername[i] ==  user and Apassword[i] == pass and Arole[i] == "admin")
@@ -223,7 +229,7 @@ void user()
     cout << "#          [ ROLE: USER VIEW ]             #\n";
     cout << "#                                          #\n";
     cout << "#                                          #\n";
-    cout << "############################################\n";
+    cout << "#####################U#######################\n";
 }
 void menu()
 {
@@ -280,9 +286,13 @@ void admininterface()
         {   system("cls");
             orders();
         }
-        else if(choice2==6)
+        else if(choice2==7)
         {
             break;
+        }
+         else if(choice2==6)
+        {
+            adminchat();
         }
     }
 }
@@ -293,7 +303,8 @@ void adminmenu()
     cout << "3. show items" << endl;
     cout << "4. delete items" << endl;
     cout << "5. All orders" << endl;
-    cout << "6. log out"<<endl;
+    cout << "6.Chat with Users"<<endl;
+    cout << "7. log out"<<endl;
 }
 
 void additems()
@@ -324,6 +335,11 @@ void additems()
 
         Aitems[itemcount] = item;
         Aprices[itemcount] = price;
+        fstream f;
+        f.open("items&prices.txt",ios::app);
+        f<<item<<","<<price<<endl;
+        f.close();
+        
 
         itemcount++;
         } 
@@ -393,6 +409,16 @@ void changeprice()
             cout<<"removed successfully"<<endl;
             getch();
         }
+        fstream f;
+        f.open("items&prices.txt",ios::out);
+        
+            for (int i = 0; i < itemcount; i++)
+            {   if(Aitems[i]=="removed"){continue;}
+                f<<Aitems[i]<<","<<Aprices[i]<<endl;
+                
+            }
+            
+        
     }
     } 
     }
@@ -416,9 +442,17 @@ void changeprice()
             }
              else if(choice==3)
             {   
-                showcartitems();
+                placeorder();
             }
-             else if(choice==4)
+             else if(choice==5)
+            {  
+                myorder();
+            }
+            else if(choice==4)
+            {
+                userchat();
+            }
+              else if(choice==6)
             {  
                 break;
             }
@@ -432,9 +466,10 @@ void changeprice()
     {
         cout<<"1.add to cart"<<endl;
         cout<<"2.remove from cart"<<endl;
-        cout<<"3.show cart"<<endl;
-        cout<<"4.log out"<<endl;
-
+        cout<<"3.Place order"<<endl;
+        cout<<"4.Chat with Admin"<<endl;
+        cout<<"5.My orders"<<endl;
+         cout<<"6.exit"<<endl;
     }
     void addtocart()
     {   string item;
@@ -449,12 +484,21 @@ void changeprice()
         if(item=="c"){break;}
         if(checkcartitem(item))
         {
-             cout<<"item quantity:";
+        cout<<"item quantity:";
         cin>>quantity;
         cin.ignore();
  
         Acartitems[cartitemcount]=item;
         Aitemquantity[cartitemcount]=quantity;
+        Acartprices[cartitemcount]=0;
+        for(int i=0;i<itemcount;i++)
+        {
+            if(lower(Aitems[i])==item)
+            {
+                Acartprices[cartitemcount]=Aprices[i];
+                break;
+            }
+        }
         cartitemcount++;
         cout<<"succefully added"<<endl;
         getch();
@@ -472,7 +516,7 @@ void changeprice()
 
         
     }
-    void showcartitems()
+    void placeorder()
     {   string summary="";
         float grandtotal=0;
         string choice;
@@ -492,17 +536,31 @@ for (int i = 0; i < cartitemcount; i++)
         continue;
     }
     
-        summary+=Acartitems[i]+ "x"+to_string(Aitemquantity[i])+"|"+(to_string(Aprices[i]*Aitemquantity[i]))+"\n";
-         grandtotal+=Aprices[i]*Aitemquantity[i];
+        summary+=Acartitems[i]+ "x"+to_string(Aitemquantity[i])+"|"+(to_string(Acartprices[i]*Aitemquantity[i]))+"\n";
+         grandtotal+=Acartprices[i]*Aitemquantity[i];
        
     }
    
     Acurrentusers[ordercount]=currentuser;
     Agrandtotals[ordercount]=grandtotal;
     Aorders[ordercount]=summary;
+    for(int i=0;i<cartitemcount;i++)
+    {
+        Acartitems[i]="";
+        Acartprices[i]=0;
+        Aitemquantity[i]=0;
+    }
     cartitemcount=0;
-    ordercount++;
+   
     cout<<"order placed succesfully"<<endl;
+     fstream f;
+    f.open(currentuser+"order.txt",ios::app);
+    f<<"ORDER"<<endl;
+    f<<Aorders[ordercount]<<endl;
+    f<<"Grand Total:"<<Agrandtotals[ordercount]<<endl;
+    
+    f.close();
+     ordercount++;
     getch();
 }
 else{
@@ -526,7 +584,7 @@ void removefromcart()
         if(item==lower(Acartitems[i]))
         {
             Acartitems[i]="removed";
-            Aprices[i]=0;
+            Acartprices[i]=0;
             cout<<"removed successfully"<<endl;
             getch();
         }
@@ -567,7 +625,7 @@ void orders()
     {
         cout<<orders<<endl;
     }
-    
+    f.close();
     getch();
 }
 
@@ -583,8 +641,8 @@ void itemsincart()
         continue;
     }
     
-        cout <<left<<setw(25)<<Acartitems[i]<<setw(20)<<Aprices[i]<<setw(20)<<Aitemquantity[i]<<setw(20)<<Aprices[i]*Aitemquantity[i]<<endl;
-        grandtotal+=Aprices[i]*Aitemquantity[i];
+        cout <<left<<setw(25)<<Acartitems[i]<<setw(20)<<Acartprices[i]<<setw(20)<<Aitemquantity[i]<<setw(20)<<Acartprices[i]*Aitemquantity[i]<<endl;
+        grandtotal+=Acartprices[i]*Aitemquantity[i];
     }
     cout<<"_______________________________________________________________________________________________________________________"<<endl;
 cout << "GRAND TOTAL:"<<grandtotal<<endl;
@@ -602,6 +660,7 @@ void load()
         count++;
         
     }
+    
     f.close();
 }
 string getfield(string line, int field)
@@ -632,4 +691,116 @@ string lower(string word)
     }
     return result;
 
+}
+int userchat()
+{   string userchat;
+    string line;
+    fstream f;
+   while (true)
+   {
+    system("cls");
+    cout<<"CHAT PORTAL"<<endl;
+    cout<<"___________________"<<endl;
+    cout<<"(type ""exit"" to return to menu)"<<endl;
+    f.open(currentuser+".txt",ios::in);
+    while (getline(f,line))
+    {
+        cout<<line<<endl;
+    }
+    f.close();
+    
+    
+    cout<<currentuser<<" : ";
+    getline(cin,userchat);
+
+    if(userchat=="exit"){return 0;}
+    f.open(currentuser+".txt",ios::app);
+    f<<currentuser<<" : "<<userchat<<endl;
+   f.close();
+   }
+   
+    
+}
+int adminchat()
+{   system("cls");
+    string adminchat;
+    string line;
+    int usernum=1;
+    string username;
+    fstream f;
+    for (int i = 0; i < count; i++)
+    {   if(Arole[i]=="user")
+        {
+            cout<<usernum<<"."<<Ausername[i]<<endl;
+            usernum++;
+        }
+        
+    }
+    cout<<"chat with: ";
+    getline(cin,username);
+    cin.ignore();
+    
+    if(checkusername(username))
+    {
+         while(true)
+         {
+    system("cls");
+    cout<<"CHAT PORTAL"<<endl;
+    cout<<"___________________"<<endl;
+    cout<<"(type ""exit"" to return to menu)"<<endl;
+    f.open(username+".txt",ios::in);
+    while (getline(f,line))
+    {
+        cout<<line<<endl;
+    }
+    f.close();
+    cout<<"Admin"<<" : ";
+    getline(cin,adminchat);
+    if(adminchat=="exit"){return 0;}
+    f.open( username+".txt",ios::app);
+    f<<"Admin"<<" : "<<adminchat<<endl;
+    f.close();
+    }   
+   
+    }
+    else
+    {
+    cout<<"user not found"<<endl;
+    getch();
+    }
+
+   
+   }
+void loaditems()
+{   
+        string line;
+        fstream f;
+        f.open("items&prices.txt",ios::in);
+        while (getline(f,line))
+        {
+            Aitems[itemcount]=getfield(line,1);
+            Aprices[itemcount]=stof(getfield(line,2));
+            itemcount++;
+        }
+        
+         
+    
+    f.close();
+}
+
+void myorder()
+{   string line;
+    fstream f;
+    system("cls");
+    cout<<currentuser<<"'s all orders"<<endl<<"_________________________________________"<<endl<<endl;
+    
+    f.open(currentuser+"order.txt",ios::in);
+    while (getline(f,line))
+    {
+        cout<<line<<endl;
+    }
+    cout<<"_________________________________________"<<endl;
+    f.close();
+    getch();
+    
 }

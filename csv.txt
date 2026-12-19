@@ -1,9 +1,3 @@
-danial,12345,user
-hashir,12345,user
-hashie,q234,user
-dajfks,sudajf,user
-danial saeed,12341,user
-dabjda,adanskd,user
-DANIAL,SAEED,user
-JEMAN DAJD,AKDJSA ASD,user
 habi,habi,user
+bell,bell,user
+dave,dave,user
