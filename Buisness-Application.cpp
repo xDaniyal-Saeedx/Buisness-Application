@@ -39,7 +39,7 @@ string password();
 string username();
 string role();
 
-int signup(string user, string pass, string role);
+void signup(string user, string pass, string role);
 string signin(string user, string pass);
 bool checkusername(string user);
 bool checkcartitem(string item);
@@ -58,7 +58,7 @@ void admininterface();
 void userinterface();
 
 int main()
-{    int choice;
+{    string choice;
     load();
     while (true)
     {  
@@ -68,8 +68,7 @@ int main()
         
         cin >> choice;
         cin.ignore();
-        
-        if (choice == 1)
+        if (choice == "1")
         {
             string user = username();
               if (checkusername(user))
@@ -86,7 +85,7 @@ int main()
         }
             
         }
-        else if (choice == 2)
+        else if (choice == "2")
         {
             string user = username();
             string pass = password();
@@ -100,7 +99,7 @@ int main()
                 userinterface();
             }
         }
-        else if (choice == 3)
+        else if (choice == "3")
         {
             break;
         }
@@ -150,7 +149,7 @@ string role()
     
 }
 
-int signup(string user, string pass, string role)
+void signup(string user, string pass, string role)
 {
 
     fstream f;
@@ -255,6 +254,7 @@ void admininterface()
         adminmenu();
         cout << "your choice:";
         cin >> choice2;
+        cin.ignore();
         if (choice2 == 1)
         {
             changeprice();
@@ -305,19 +305,28 @@ void additems()
     {   system("cls");
         showitems();
         cout << "add item or enter c for admin-menu: ";
-        cin >> item;
+        getline(cin, item);
         item = lower(item);
         if (item == "c")
         {
             break;
         }
-        cout << "set item-price:";
+        bool exist=false;
+        for(int i=0;i<itemcount;i++)
+        {
+            if(Aitems[i]==item){ exist=true; break; }
+        }
+        if(exist){cout<<"item already exist";getch();}
+        else{
+            cout<< "set item-price:";
         cin >> price;
+        cin.ignore();
 
         Aitems[itemcount] = item;
         Aprices[itemcount] = price;
 
         itemcount++;
+        } 
     }
 }
 
@@ -345,16 +354,17 @@ void changeprice()
     {      system("cls");
         showitems();
         cout<<"Enter item-name to reprice or c to for admin-menu:";
-        cin>>item;
+    getline(cin,item);
         item=lower(item);
         if(item=="c"){break;}
     for(int i=0;i<=itemcount;i++)
     {
-        if(item==Aitems[i])
+        if(item==lower(Aitems[i]))
         {
             cout<<"previous price:"<<Aprices[i]<<endl;
             cout<<"enter new price:";
             cin>>newprice;
+            cin.ignore();
             Aprices[i]=newprice;
             cout<<"price updated successfully"<<endl;
             getch();
@@ -371,12 +381,12 @@ void changeprice()
     {   system("cls");
         showitems();
           cout<<"Enter item-name to delete or c to for admin-menu:";
-        cin>>item;
+        getline(cin,item);
         item=lower(item);
         if(item=="c"){break;}
     for(int i=0;i<=itemcount;i++)
     {
-        if(item==Aitems[i])
+        if(item==lower(Aitems[i]))
         {
             Aitems[i]="removed";
             Aprices[i]=0;
@@ -395,6 +405,7 @@ void changeprice()
             usermenu();
             cout<<"your choice:";
             cin>>choice;
+            cin.ignore();
             if(choice==1)
             {
                  addtocart();
@@ -433,13 +444,14 @@ void changeprice()
         {
         
         cout<<"add you item or enter c to escape:";
-        cin>>item;
+        getline(cin,item);
         item=lower(item);
         if(item=="c"){break;}
         if(checkcartitem(item))
         {
              cout<<"item quantity:";
         cin>>quantity;
+        cin.ignore();
  
         Acartitems[cartitemcount]=item;
         Aitemquantity[cartitemcount]=quantity;
@@ -467,7 +479,7 @@ void changeprice()
         itemsincart(); 
         cout<<endl<<endl;
         cout<<"do you want to confirm order[y/n]:";
-        cin>>choice;
+        getline(cin,choice);
         choice=lower(choice);
         if(choice=="n" or choice=="no"){getch();}
         else if(choice=="y" or choice=="yes"){ 
@@ -493,7 +505,9 @@ for (int i = 0; i < cartitemcount; i++)
     cout<<"order placed succesfully"<<endl;
     getch();
 }
-else{getch();}
+else{
+
+    getch();}
 }
 
 void removefromcart()
@@ -504,12 +518,12 @@ void removefromcart()
     {       system("cls");
         itemsincart();
           cout<<"Enter item-name to delete or c to for admin-menu:";
-        cin>>item;
+        getline(cin,item);
         item=lower(item);
         if(item=="c"){break;}
     for(int i=0;i<=cartitemcount;i++)
     {
-        if(item==Acartitems[i])
+        if(item==lower(Acartitems[i]))
         {
             Acartitems[i]="removed";
             Aprices[i]=0;
@@ -525,7 +539,7 @@ bool checkcartitem(string item)
     item=lower(item);
     for(int i=0;i<=itemcount;i++)
     {
-        if(Aitems[i]==item)
+        if(lower(Aitems[i])==item)
         {
             return true;
         }
@@ -533,12 +547,27 @@ bool checkcartitem(string item)
     return false;
 }
 void orders()
-{
+{   fstream f;
+    f.open("orders.txt",ios::app);
     for(int i=0;i<ordercount;i++)
     {   
      
-        cout<<"ORDER-"<<i+1<<endl<<"_______"<<endl<<Acurrentusers[i]<<endl<<"_______"<<endl<<Aorders[i]<<endl<<"Grand Total:"<<Agrandtotals[i]<<endl<<"_____________________________________________________________________________________________"<<endl<<endl;
+        f<<"ORDER"<<endl;
+        f<<"_______"<<endl;
+        f<<Acurrentusers[i]<<endl;
+        f<<"_______"<<endl;
+        f<<Aorders[i]<<endl;
+        f<<"Grand Total:"<<Agrandtotals[i]<<endl;
+        f<<"_____________________________________________________________________________"<<endl<<endl;
     }
+    f.close();
+    string orders;
+    f.open("orders.txt",ios::in);
+    while (getline(f,orders))
+    {
+        cout<<orders<<endl;
+    }
+    
     getch();
 }
 
