@@ -1,3 +1,1 @@
-chocolate,200
-healthy meat,1200
-dave special,1000
+choclate,200

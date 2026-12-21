@@ -1,0 +1,4 @@
+habi,1,milkx3|360.000000,milkx3|360.000000,milkx3|360.000000,Grand Total:1080
+habi,2,milkx3|360.000000,milkx3|360.000000,milkx3|360.000000,Grand Total:1080
+hell,1,milkx2|240.000000,milkx2|240.000000,Grand Total:480
+habi,3,Grand Total:0

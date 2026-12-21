@@ -1,0 +1,5 @@
+Admin,habi,& "c:\Users\MUZAMMIL\.vscode\extensions\utsav-56.crun-1.5.0\binaries\win32\crun.exe" "c:\Users\MUZAMMIL\Desktop\pf project\Buisness Application\Buisness-Application.cpp"
+habi,Admin,
+habi,Admin,
+habi,Admin,
+habi,Admin,c
